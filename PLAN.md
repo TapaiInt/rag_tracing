@@ -1,0 +1,32 @@
+# RAG Tracing — Plan Index
+
+Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/00-overview.md)
+
+## How we work
+- One feature at a time, in order (F1.1 → F1.2 → ... → F6.4).
+- For each feature, Claude gives: what, why, which file, code, how it works, how to test, one-line explanation.
+- You type the code yourself, run the test step, then ask for the next feature.
+- Every delivered feature is saved in [docs/features/](docs/features/) for revisiting.
+
+## Feature files
+
+| Feature | File | Status |
+|---|---|---|
+| F1.1 Install prerequisites | [F1.1-install-prerequisites.md](docs/features/F1.1-install-prerequisites.md) | delivered |
+| F1.2 Run Langfuse in Docker | [F1.2-run-langfuse-docker.md](docs/features/F1.2-run-langfuse-docker.md) | delivered |
+| F1.3 Langfuse project + API keys | [F1.3-langfuse-project-keys.md](docs/features/F1.3-langfuse-project-keys.md) | delivered |
+| F1.4 Python project skeleton | [F1.4-python-project-skeleton.md](docs/features/F1.4-python-project-skeleton.md) | delivered |
+
+## Progress
+
+| Module | Features | Status |
+|---|---|---|
+| M1 Infrastructure | F1.1 – F1.6 | not started |
+| M2 Sample RAG app | F2.1 – F2.10 | not started |
+| M3 Tracing (Part A) | F3.1 – F3.9 | not started |
+| M4 Evaluation (Part B) | F4.1 – F4.7 | not started |
+| M5 Quality over time (Part B) | F5.1 – F5.7 | not started |
+| M6 Integrate existing app | F6.1 – F6.4 | not started |
+
+## Stack
+LangChain + FastAPI + OpenAI + Chroma + Cohere Rerank, Langfuse self-hosted (Docker), LLM-as-judge, prototype scale, manual dashboard/report (no auto-alerts).

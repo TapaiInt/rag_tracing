@@ -1,0 +1,15 @@
+# secrets - never commit
+.env
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# generated data (rebuilt by scripts)
+chroma_db/
+eval_results.db
+logs/
+*.log
+quality_trend.png
