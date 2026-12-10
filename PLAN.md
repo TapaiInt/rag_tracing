@@ -17,6 +17,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F1.3 Langfuse project + API keys | [F1.3-langfuse-project-keys.md](docs/features/F1.3-langfuse-project-keys.md) | delivered |
 | F1.4 Python project skeleton | [F1.4-python-project-skeleton.md](docs/features/F1.4-python-project-skeleton.md) | delivered |
 | F1.5 Configuration (.env + config.py) | [F1.5-configuration.md](docs/features/F1.5-configuration.md) | delivered |
+| F1.6 Setup smoke test | [F1.6-setup-smoke-test.md](docs/features/F1.6-setup-smoke-test.md) | delivered |
 
 ## Progress
 
