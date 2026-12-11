@@ -20,6 +20,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F1.6 Setup smoke test | [F1.6-setup-smoke-test.md](docs/features/F1.6-setup-smoke-test.md) | delivered |
 | F2.1 Sample docs + golden questions | [F2.1-sample-docs-questions.md](docs/features/F2.1-sample-docs-questions.md) | delivered |
 | F2.2 Vector store connection | [F2.2-vector-store.md](docs/features/F2.2-vector-store.md) | delivered |
+| F2.3 Ingestion script | [F2.3-ingestion.md](docs/features/F2.3-ingestion.md) | delivered |
 
 ## Progress
 
