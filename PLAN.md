@@ -23,6 +23,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F2.3 Ingestion script | [F2.3-ingestion.md](docs/features/F2.3-ingestion.md) | delivered |
 | F2.4 Retriever | [F2.4-retriever.md](docs/features/F2.4-retriever.md) | delivered |
 | F2.5 Reranker | [F2.5-reranker.md](docs/features/F2.5-reranker.md) | delivered |
+| F2.6 Prompt | [F2.6-prompt.md](docs/features/F2.6-prompt.md) | delivered |
 
 ## Progress
 
