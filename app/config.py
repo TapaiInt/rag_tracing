@@ -52,6 +52,7 @@ class Settings(BaseSettings):
             raise ValueError("RERANK_TOP_N must be smaller than or equal to TOP_K")
         return self
 
-    @lru_cache()
-    def get_settings() -> "Settings":
-        return Settings()
+    
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()
