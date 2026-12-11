@@ -22,6 +22,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F2.2 Vector store connection | [F2.2-vector-store.md](docs/features/F2.2-vector-store.md) | delivered |
 | F2.3 Ingestion script | [F2.3-ingestion.md](docs/features/F2.3-ingestion.md) | delivered |
 | F2.4 Retriever | [F2.4-retriever.md](docs/features/F2.4-retriever.md) | delivered |
+| F2.5 Reranker | [F2.5-reranker.md](docs/features/F2.5-reranker.md) | delivered |
 
 ## Progress
 
