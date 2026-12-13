@@ -25,6 +25,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F2.5 Reranker | [F2.5-reranker.md](docs/features/F2.5-reranker.md) | delivered |
 | F2.6 Prompt | [F2.6-prompt.md](docs/features/F2.6-prompt.md) | delivered |
 | F2.7 Generator | [F2.7-generator.md](docs/features/F2.7-generator.md) | delivered |
+| F2.8 Pipeline | [F2.8-pipeline.md](docs/features/F2.8-pipeline.md) | delivered |
 
 ## Progress
 

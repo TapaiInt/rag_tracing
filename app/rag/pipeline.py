@@ -1,0 +1,97 @@
+import argparse
+import json
+import time
+
+from langchain_core.callbacks import BaseCallbackHandler
+
+from app.config import get_settings
+from app.rag.generator import generate
+from app.rag.prompts import PROMPT_VERSION
+from app.rag.reranker import rerank
+from app.rag.retriever import retrieve
+from app.rag.vectorstore import load_index_meta
+
+
+def pipeline_config() -> dict:
+    s = get_settings()
+    index_meta = load_index_meta()
+    return {
+        "app_version": s.app_version,
+        "prompt_version": PROMPT_VERSION,
+        "llm_model": s.llm_model,
+        "embedding_model": s.embedding_model,
+        "rerank_model": s.rerank_model,
+        "top_k": s.top_k,
+        "rerank_top_n": s.rerank_top_n,
+        "chunk_size": index_meta.get("chunk_size"),
+        "chunk_overlap": index_meta.get("chunk_overlap"),
+        "index_version": index_meta.get("index_version"),
+    }
+
+
+def ms_since(start: float) -> int:
+    return round((time.perf_counter() - start) * 1000)
+
+
+def answer_question(question: str,
+                    callbacks: list[BaseCallbackHandler] | None = None) -> dict:
+    question = question.strip()
+    if not question:
+        raise ValueError("question must not be empty")
+
+    timings = {}
+    started = time.perf_counter()
+
+    step = time.perf_counter()
+    candidates = retrieve(question)
+    timings["retrieve"] = ms_since(step)
+
+    step = time.perf_counter()
+    context_chunks = rerank(question, candidates)
+    timings["rerank"] = ms_since(step)
+
+    step = time.perf_counter()
+    generation = generate(question, context_chunks, callbacks=callbacks)
+    timings["generate"] = ms_since(step)
+
+    timings["total"] = ms_since(started)
+
+    return {
+        "question": question,
+        "answer": generation["answer"],
+        "refused": generation["refused"],
+        "sources": [c["chunk_id"] for c in context_chunks],
+        "retrieved": candidates,
+        "reranked": context_chunks,
+        "llm": {
+            "model": generation["model"],
+            "finish_reason": generation["finish_reason"],
+            "usage": generation["usage"],
+        },
+        "timings_ms": timings,
+        "config": pipeline_config(),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the full RAG pipeline for one question.")
+    parser.add_argument("question")
+    parser.add_argument("--json", action="store_true", help="print the full result as JSON")
+    args = parser.parse_args()
+
+    result = answer_question(args.question)
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
+
+    print(result["answer"])
+    print("-" * 60)
+    print("sources:", ", ".join(result["sources"]) or "(none)")
+    print("refused:", result["refused"])
+    print("tokens: ", result["llm"]["usage"])
+    print("timings:", result["timings_ms"])
+    print("config: ", result["config"])
+
+
+if __name__ == "__main__":
+    main()
