@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     openai_api_key: SecretStr
     cohere_api_key: SecretStr
-    langfuse_public_key: SecretStr
+    langfuse_public_key: str
     langfuse_secret_key: SecretStr
     langfuse_base_url: str
 

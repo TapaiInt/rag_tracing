@@ -46,7 +46,11 @@ def health() -> dict:
 @app.post("/ask", response_model=AskResponse)
 def ask(request: AskRequest) -> AskResponse:
     try:
-        result = answer_question(request.question)
+        result = answer_question(
+            request.question,
+            user_id=request.user_id,
+            session_id=request.session_id,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     except Exception as exc:

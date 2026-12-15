@@ -10,6 +10,9 @@ from app.rag.prompts import PROMPT_VERSION
 from app.rag.reranker import rerank
 from app.rag.retriever import retrieve
 from app.rag.vectorstore import load_index_meta
+from langfuse import propagate_attributes
+from app.tracing import get_langfuse, trace_url
+
 
 
 def pipeline_config() -> dict:
@@ -34,29 +37,53 @@ def ms_since(start: float) -> int:
 
 
 def answer_question(question: str,
+                    user_id: str | None = None,
+                    session_id: str | None = None,
                     callbacks: list[BaseCallbackHandler] | None = None) -> dict:
     question = question.strip()
     if not question:
         raise ValueError("question must not be empty")
 
-    timings = {}
-    started = time.perf_counter()
+    config = pipeline_config()
+    langfuse = get_langfuse()
 
-    step = time.perf_counter()
-    candidates = retrieve(question)
-    timings["retrieve"] = ms_since(step)
+    with langfuse.start_as_current_observation(name="rag-request", input={"question": question}) as root:
+        with propagate_attributes(
+            trace_name="rag-request",
+            user_id=user_id,
+            session_id=session_id,
+            metadata=config,
+            tags=[f"prompt:{config['prompt_version']}", f"index:{config['index_version']}"],
+        ):
+            timings = {}
+            started = time.perf_counter()
 
-    step = time.perf_counter()
-    context_chunks = rerank(question, candidates)
-    timings["rerank"] = ms_since(step)
+            step = time.perf_counter()
+            candidates = retrieve(question)
+            timings["retrieve"] = ms_since(step)
 
-    step = time.perf_counter()
-    generation = generate(question, context_chunks, callbacks=callbacks)
-    timings["generate"] = ms_since(step)
+            step = time.perf_counter()
+            context_chunks = rerank(question, candidates)
+            timings["rerank"] = ms_since(step)
 
-    timings["total"] = ms_since(started)
+            step = time.perf_counter()
+            generation = generate(question, context_chunks, callbacks=callbacks)
+            timings["generate"] = ms_since(step)
+
+            timings["total"] = ms_since(started)
+
+            root.update(
+                output={
+                    "answer": generation["answer"],
+                    "refused": generation["refused"],
+                    "sources": [c["chunk_id"] for c in context_chunks],
+                },
+                metadata={"timings_ms": timings},
+            )
+            trace_id = langfuse.get_current_trace_id()
 
     return {
+        "trace_id": trace_id,
         "question": question,
         "answer": generation["answer"],
         "refused": generation["refused"],
@@ -69,17 +96,20 @@ def answer_question(question: str,
             "usage": generation["usage"],
         },
         "timings_ms": timings,
-        "config": pipeline_config(),
+        "config": config,
     }
+
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the full RAG pipeline for one question.")
     parser.add_argument("question")
     parser.add_argument("--json", action="store_true", help="print the full result as JSON")
+    parser.add_argument("--user-id", default="cli")
     args = parser.parse_args()
 
-    result = answer_question(args.question)
+    result = answer_question(args.question, user_id=args.user_id)
+    get_langfuse().flush()
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return
@@ -91,6 +121,7 @@ def main() -> None:
     print("tokens: ", result["llm"]["usage"])
     print("timings:", result["timings_ms"])
     print("config: ", result["config"])
+    print("trace:  ", trace_url(result["trace_id"]) or result["trace_id"])
 
 
 if __name__ == "__main__":

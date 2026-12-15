@@ -41,3 +41,11 @@ def shutdown_langfuse() -> None:
         logger.info("Langfuse flushed and shut down")
     except Exception as exc:
         logger.warning("Langfuse shutdown failed (%s); some traces may be lost", type(exc).__name__)
+
+def trace_url(trace_id: str | None) -> str | None:
+    if not trace_id:
+        return None
+    try:
+        return get_langfuse().get_trace_url(trace_id=trace_id)
+    except Exception:
+        return None
