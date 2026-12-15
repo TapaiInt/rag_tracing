@@ -33,6 +33,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F3.3 Trace retrieval | [F3.3-trace-retrieval.md](docs/features/F3.3-trace-retrieval.md) | delivered |
 | F3.4 Trace reranking | [F3.4-trace-reranking.md](docs/features/F3.4-trace-reranking.md) | delivered |
 | F3.5 Trace generation | [F3.5-trace-generation.md](docs/features/F3.5-trace-generation.md) | delivered |
+| F3.6 Prompt versioning | [F3.6-prompt-versioning.md](docs/features/F3.6-prompt-versioning.md) | delivered |
 
 ## Progress
 

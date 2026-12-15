@@ -1,29 +1,56 @@
 import argparse
 
 from langchain_core.prompts import ChatPromptTemplate
+from langfuse.model import ChatPromptClient
 
-PROMPT_VERSION = "local-v1"
+from app.config import get_settings
+from app.tracing import get_langfuse
+
+LOCAL_PROMPT_VERSION = "local-v1"
 REFUSAL_TEXT = "I don't know based on the company documents."
 
+# Langfuse format: variables use double braces {{name}}.
 SYSTEM_TEMPLATE = """You are an assistant that answers questions from Northwind Labs employees about company policies.
 
 Rules:
 1. Use ONLY the information in the context below. Do not use outside knowledge.
-2. If the context does not contain the answer, reply with exactly: "{refusal_text}" and nothing else.
+2. If the context does not contain the answer, reply with exactly: "{{refusal_text}}" and nothing else.
 3. Keep the answer short: 1 to 3 sentences. Include exact numbers from the context.
 4. End with the IDs of the chunks you used, like: Sources: [leave_policy.md#1]
 
 Context:
-{context}"""
+{{context}}"""
 
-HUMAN_TEMPLATE = "Question: {question}"
+HUMAN_TEMPLATE = "Question: {{question}}"
 
-def build_prompt() -> ChatPromptTemplate:
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_TEMPLATE),
-        ("human", HUMAN_TEMPLATE),
-    ])
-    return prompt.partial(refusal_text=REFUSAL_TEXT)
+LOCAL_MESSAGES = [
+    {"role": "system", "content": SYSTEM_TEMPLATE},
+    {"role": "user", "content": HUMAN_TEMPLATE},
+]
+
+
+def load_prompt() -> ChatPromptClient:
+    s = get_settings()
+    return get_langfuse().get_prompt(
+        s.prompt_name,
+        type="chat",
+        fallback=LOCAL_MESSAGES,
+        cache_ttl_seconds=60,
+        max_retries=0,
+        fetch_timeout_seconds=3,
+    )
+
+
+def prompt_version(prompt: ChatPromptClient) -> str:
+    return LOCAL_PROMPT_VERSION if prompt.is_fallback else f"v{prompt.version}"
+
+
+def build_prompt(prompt: ChatPromptClient | None = None) -> ChatPromptTemplate:
+    prompt = prompt or load_prompt()
+    template = ChatPromptTemplate.from_messages(prompt.get_langchain_prompt())
+    template = template.partial(refusal_text=REFUSAL_TEXT)
+    template.metadata = {"langfuse_prompt": prompt}
+    return template
 
 
 def format_context(chunks: list[dict]) -> str:
@@ -39,11 +66,13 @@ def main() -> None:
     args = parser.parse_args()
 
     chunks = rerank(args.question, retrieve(args.question))
-    messages = build_prompt().format_messages(context=format_context(chunks), question=args.question)
+    prompt = load_prompt()
+    messages = build_prompt(prompt).format_messages(context=format_context(chunks), question=args.question)
     for m in messages:
         print(f"===== {m.type.upper()} =====")
         print(m.content)
-    print(f"===== prompt_version={PROMPT_VERSION}, ~{sum(len(m.content) for m in messages) // 4} tokens =====")
+    print(f"===== prompt={prompt.name} {prompt_version(prompt)}, ~{sum(len(m.content) for m in messages) // 4} tokens =====")
+    get_langfuse().flush()
 
 
 if __name__ == "__main__":

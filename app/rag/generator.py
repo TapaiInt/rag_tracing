@@ -4,6 +4,7 @@ from functools import lru_cache
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_openai import ChatOpenAI
 from langfuse.langchain import CallbackHandler  # F3.5
+from langfuse.model import ChatPromptClient
 
 from app.config import get_settings
 from app.rag.prompts import REFUSAL_TEXT, build_prompt, format_context
@@ -28,7 +29,9 @@ def is_refusal(answer: str) -> bool:
 
 
 def generate(question: str, chunks: list[dict],
-             callbacks: list[BaseCallbackHandler] | None = None) -> dict:
+             callbacks: list[BaseCallbackHandler] | None = None,
+             prompt: ChatPromptClient | None = None) -> dict:
+
     s = get_settings()
     if not chunks:
         return {
@@ -43,7 +46,8 @@ def generate(question: str, chunks: list[dict],
     get_langfuse()
     handler = CallbackHandler(public_key=s.langfuse_public_key)
 
-    chain = build_prompt() | get_llm()
+    chain = build_prompt(prompt) | get_llm()
+
     message = chain.invoke(
         {"context": format_context(chunks), "question": question},
         config={

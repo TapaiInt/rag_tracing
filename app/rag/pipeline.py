@@ -3,6 +3,7 @@ import json
 import time
 
 from langchain_core.callbacks import BaseCallbackHandler
+from langfuse.model import ChatPromptClient
 
 from app.config import get_settings
 from app.rag.generator import generate
@@ -10,17 +11,20 @@ from app.rag.prompts import PROMPT_VERSION
 from app.rag.reranker import rerank
 from app.rag.retriever import retrieve
 from app.rag.vectorstore import load_index_meta
+from app.rag.prompts import load_prompt, prompt_version
+
 from langfuse import propagate_attributes
 from app.tracing import get_langfuse, trace_url
 
 
 
-def pipeline_config() -> dict:
+def pipeline_config(prompt: ChatPromptClient) -> dict:
     s = get_settings()
     index_meta = load_index_meta()
     return {
         "app_version": s.app_version,
-        "prompt_version": PROMPT_VERSION,
+        "prompt_name": prompt.name,
+        "prompt_version": prompt_version(prompt),
         "llm_model": s.llm_model,
         "embedding_model": s.embedding_model,
         "rerank_model": s.rerank_model,
@@ -44,7 +48,8 @@ def answer_question(question: str,
     if not question:
         raise ValueError("question must not be empty")
 
-    config = pipeline_config()
+    prompt = load_prompt()
+    config = pipeline_config(prompt)
     langfuse = get_langfuse()
 
     with langfuse.start_as_current_observation(name="rag-request", input={"question": question}) as root:
@@ -67,7 +72,7 @@ def answer_question(question: str,
             timings["rerank"] = ms_since(step)
 
             step = time.perf_counter()
-            generation = generate(question, context_chunks, callbacks=callbacks)
+            generation = generate(question, context_chunks, callbacks=callbacks, prompt=prompt)
             timings["generate"] = ms_since(step)
 
             timings["total"] = ms_since(started)
