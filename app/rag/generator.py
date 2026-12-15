@@ -1,12 +1,14 @@
 import argparse
-
 from functools import lru_cache
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_openai import ChatOpenAI
+from langfuse.langchain import CallbackHandler  # F3.5
 
-from app.config import get_settings, Settings
+from app.config import get_settings
 from app.rag.prompts import REFUSAL_TEXT, build_prompt, format_context
+from app.tracing import get_langfuse  # F3.5
+
 
 @lru_cache
 def get_llm() -> ChatOpenAI:
@@ -16,14 +18,17 @@ def get_llm() -> ChatOpenAI:
         api_key=s.openai_api_key,
         temperature=0,
         timeout=30,
-        max_retries=2,    
+        max_retries=2,
     )
+
 
 def is_refusal(answer: str) -> bool:
     normalized = answer.replace("’", "'").strip().lower()
     return REFUSAL_TEXT.lower() in normalized
 
-def generate(question: str, chunks: list[dict], callbacks: list[BaseCallbackHandler] | None = None) -> dict:
+
+def generate(question: str, chunks: list[dict],
+             callbacks: list[BaseCallbackHandler] | None = None) -> dict:
     s = get_settings()
     if not chunks:
         return {
@@ -33,14 +38,20 @@ def generate(question: str, chunks: list[dict], callbacks: list[BaseCallbackHand
             "finish_reason": "no_context",
             "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0},
         }
+
+    # F3.5: make sure the client exists, then create a fresh handler for this call
+    get_langfuse()
+    handler = CallbackHandler(public_key=s.langfuse_public_key)
+
     chain = build_prompt() | get_llm()
     message = chain.invoke(
-        {
-            "question": question,
-            "context": format_context(chunks),
+        {"context": format_context(chunks), "question": question},
+        config={
+            "run_name": "generate",
+            "callbacks": [handler, *(callbacks or [])],
         },
-        config={"callbacks": callbacks or []},
     )
+
     answer = message.text.strip()
     usage = message.usage_metadata or {}
     return {
@@ -54,6 +65,7 @@ def generate(question: str, chunks: list[dict], callbacks: list[BaseCallbackHand
             "total_tokens": usage.get("total_tokens", 0),
         },
     }
+
 
 def main() -> None:
     from app.rag.reranker import rerank
@@ -69,6 +81,7 @@ def main() -> None:
     print("-" * 60)
     print(f"model={result['model']}  finish_reason={result['finish_reason']}  refused={result['refused']}")
     print(f"tokens: {result['usage']}")
+    get_langfuse().flush()  # F3.5: send traces before the script exits
 
 
 if __name__ == "__main__":
