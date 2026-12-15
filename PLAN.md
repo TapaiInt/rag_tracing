@@ -30,6 +30,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F2.10 Batch question sender | [F2.10-send-questions.md](docs/features/F2.10-send-questions.md) | delivered |
 | F3.1 Langfuse client lifecycle | [F3.1-langfuse-lifecycle.md](docs/features/F3.1-langfuse-lifecycle.md) | delivered |
 | F3.2 One trace per request | [F3.2-trace-per-request.md](docs/features/F3.2-trace-per-request.md) | delivered |
+| F3.3 Trace retrieval | [F3.3-trace-retrieval.md](docs/features/F3.3-trace-retrieval.md) | delivered |
 
 ## Progress
 
