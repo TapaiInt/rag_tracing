@@ -9,6 +9,8 @@ from app.rag.pipeline import answer_question
 from app.rag.reranker import get_cohere_client
 from app.rag.vectorstore import get_vectorstore, load_index_meta
 from app.schemas import AskRequest, AskResponse
+from app.tracing import check_langfuse, shutdown_langfuse
+
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("rag_api")
@@ -20,9 +22,11 @@ async def lifespan(app: FastAPI):
     get_vectorstore()
     get_llm()
     get_cohere_client()
+    check_langfuse()
     logger.info("RAG API ready (index_version=%s)", load_index_meta().get("index_version"))
     yield
     logger.info("RAG API shutting down")
+    shutdown_langfuse()
 
 
 app = FastAPI(title="RAG Tracing Sample", version=get_settings().app_version, lifespan=lifespan)

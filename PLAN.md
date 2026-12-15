@@ -28,6 +28,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F2.8 Pipeline | [F2.8-pipeline.md](docs/features/F2.8-pipeline.md) | delivered |
 | F2.9 FastAPI /ask | [F2.9-fastapi-ask.md](docs/features/F2.9-fastapi-ask.md) | delivered |
 | F2.10 Batch question sender | [F2.10-send-questions.md](docs/features/F2.10-send-questions.md) | delivered |
+| F3.1 Langfuse client lifecycle | [F3.1-langfuse-lifecycle.md](docs/features/F3.1-langfuse-lifecycle.md) | delivered |
 
 ## Progress
 
