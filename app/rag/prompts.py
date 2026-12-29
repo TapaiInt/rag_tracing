@@ -2,9 +2,12 @@ import argparse
 
 from langchain_core.prompts import ChatPromptTemplate
 from langfuse.model import ChatPromptClient
+from langfuse.api import Prompt_Chat
 
 from app.config import get_settings
-from app.tracing import get_langfuse
+from app.tracing import PROMPT_COOLDOWN, get_langfuse
+
+
 
 LOCAL_PROMPT_VERSION = "local-v1"
 REFUSAL_TEXT = "I don't know based on the company documents."
@@ -29,16 +32,39 @@ LOCAL_MESSAGES = [
 ]
 
 
-def load_prompt() -> ChatPromptClient:
-    s = get_settings()
-    return get_langfuse().get_prompt(
-        s.prompt_name,
-        type="chat",
-        fallback=LOCAL_MESSAGES,
-        cache_ttl_seconds=60,
-        max_retries=0,
-        fetch_timeout_seconds=3,
+def local_prompt() -> ChatPromptClient:
+    """The built-in prompt, wrapped like a Langfuse prompt. Never touches the network."""
+    return ChatPromptClient(
+        Prompt_Chat(
+            name=get_settings().prompt_name,
+            prompt=LOCAL_MESSAGES,
+            type="chat",
+            version=0,
+            config={},
+            labels=[],
+            tags=[],
+        ),
+        is_fallback=True,
     )
+
+
+def load_prompt() -> ChatPromptClient:
+    if PROMPT_COOLDOWN.active():
+        return local_prompt()
+    try:
+        prompt = get_langfuse().get_prompt(
+            get_settings().prompt_name,
+            type="chat",
+            cache_ttl_seconds=60,
+            max_retries=0,
+            fetch_timeout_seconds=3,
+        )
+    except Exception as exc:
+        PROMPT_COOLDOWN.trip(type(exc).__name__)
+        return local_prompt()
+    PROMPT_COOLDOWN.ok()
+    return prompt
+
 
 
 def prompt_version(prompt: ChatPromptClient) -> str:
