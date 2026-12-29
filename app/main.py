@@ -8,8 +8,9 @@ from app.rag.generator import get_llm
 from app.rag.pipeline import answer_question
 from app.rag.reranker import get_cohere_client
 from app.rag.vectorstore import get_vectorstore, load_index_meta
-from app.schemas import AskRequest, AskResponse
-from app.tracing import check_langfuse, shutdown_langfuse
+from app.schemas import AskRequest, AskResponse, FeedbackRequest, FeedbackResponse
+from app.tracing import check_langfuse, get_langfuse, shutdown_langfuse, trace_url
+
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -58,6 +59,8 @@ def ask(request: AskRequest) -> AskResponse:
         raise HTTPException(status_code=502, detail=f"Upstream error: {type(exc).__name__}")
 
     return AskResponse(
+        trace_id=result["trace_id"],
+        trace_url=trace_url(result["trace_id"]),
         answer=result["answer"],
         refused=result["refused"],
         sources=result["sources"],
@@ -67,3 +70,18 @@ def ask(request: AskRequest) -> AskResponse:
         timings_ms=result["timings_ms"],
         config=result["config"],
     )
+
+@app.post("/feedback", response_model=FeedbackResponse, status_code=202)
+def feedback(request: FeedbackRequest) -> FeedbackResponse:
+    score_id = f"{request.trace_id}-user_feedback"
+    get_langfuse().create_score(
+        name="user_feedback",
+        value=1 if request.helpful else 0,
+        data_type="BOOLEAN",
+        trace_id=request.trace_id,
+        score_id=score_id,
+        comment=request.comment,
+    )
+    logger.info("Feedback for trace %s: helpful=%s", request.trace_id, request.helpful)
+    return FeedbackResponse(status="accepted", trace_id=request.trace_id, score_id=score_id)
+

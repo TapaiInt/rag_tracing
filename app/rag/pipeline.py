@@ -7,7 +7,7 @@ from langfuse.model import ChatPromptClient
 
 from app.config import get_settings
 from app.rag.generator import generate
-from app.rag.prompts import PROMPT_VERSION
+# from app.rag.prompts import PROMPT_VERSION
 from app.rag.reranker import rerank
 from app.rag.retriever import retrieve
 from app.rag.vectorstore import load_index_meta

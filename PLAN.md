@@ -34,6 +34,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F3.4 Trace reranking | [F3.4-trace-reranking.md](docs/features/F3.4-trace-reranking.md) | delivered |
 | F3.5 Trace generation | [F3.5-trace-generation.md](docs/features/F3.5-trace-generation.md) | delivered |
 | F3.6 Prompt versioning | [F3.6-prompt-versioning.md](docs/features/F3.6-prompt-versioning.md) | delivered |
+| F3.7 trace_id + feedback | [F3.7-trace-id-feedback.md](docs/features/F3.7-trace-id-feedback.md) | delivered |
 
 ## Progress
 

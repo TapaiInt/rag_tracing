@@ -24,6 +24,8 @@ class Usage(BaseModel):
 
 
 class AskResponse(BaseModel):
+    trace_id: str | None
+    trace_url: str | None
     answer: str
     refused: bool
     sources: list[str | None]
@@ -32,3 +34,15 @@ class AskResponse(BaseModel):
     usage: Usage
     timings_ms: dict[str, int]
     config: dict
+
+class FeedbackRequest(BaseModel):
+    trace_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    helpful: bool
+    comment: str | None = Field(default=None, max_length=1000)
+
+
+class FeedbackResponse(BaseModel):
+    status: str
+    trace_id: str
+    score_id: str
+

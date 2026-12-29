@@ -46,6 +46,7 @@ def send_one(client: httpx.Client, url: str, question: dict, session_id: str) ->
     return {
         **record,
         "status": 200,
+        "trace_id": data.get("trace_id"),
         "refused": data["refused"],
         "sources": data["sources"],
         "total_tokens": data["usage"]["total_tokens"],
