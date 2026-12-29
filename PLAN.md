@@ -37,6 +37,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F3.7 trace_id + feedback | [F3.7-trace-id-feedback.md](docs/features/F3.7-trace-id-feedback.md) | delivered |
 | F3.8 Verify Part A | [F3.8-verify-part-a.md](docs/features/F3.8-verify-part-a.md) | delivered |
 | F3.9 Resilience | [F3.9-resilience.md](docs/features/F3.9-resilience.md) | delivered |
+| F4.1 Metric definitions + judge prompts | [F4.1-metric-definitions.md](docs/features/F4.1-metric-definitions.md) | delivered |
 
 ## Progress
 
