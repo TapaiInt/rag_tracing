@@ -38,6 +38,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F3.8 Verify Part A | [F3.8-verify-part-a.md](docs/features/F3.8-verify-part-a.md) | delivered |
 | F3.9 Resilience | [F3.9-resilience.md](docs/features/F3.9-resilience.md) | delivered |
 | F4.1 Metric definitions + judge prompts | [F4.1-metric-definitions.md](docs/features/F4.1-metric-definitions.md) | delivered |
+| F4.2 Local results store | [F4.2-results-store.md](docs/features/F4.2-results-store.md) | delivered |
 
 ## Progress
 
