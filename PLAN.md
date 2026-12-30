@@ -42,6 +42,7 @@ Full plan, spec, modules, feature list and roadmap: [docs/00-overview.md](docs/0
 | F4.3 Fetch traces + samples | [F4.3-fetch-traces.md](docs/features/F4.3-fetch-traces.md) | delivered |
 | F4.4 Eval runner | [F4.4-eval-runner.md](docs/features/F4.4-eval-runner.md) | delivered |
 | F4.5 Heuristic scores | [F4.5-heuristic-scores.md](docs/features/F4.5-heuristic-scores.md) | delivered |
+| F4.6 Schedule the eval job | [F4.6-schedule-eval.md](docs/features/F4.6-schedule-eval.md) | delivered |
 
 ## Progress
 
