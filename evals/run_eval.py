@@ -15,6 +15,7 @@ from app.config import get_settings
 from app.tracing import get_langfuse
 from evals import store
 from evals.fetch import Sample, fetch_samples
+from evals.heuristics import heuristic_scores
 from evals.judges import JUDGE_VERSION, judge_all
 
 logger = logging.getLogger("evals.run_eval")
@@ -53,13 +54,29 @@ def push_scores(sample: Sample, scores: list[dict]) -> None:
         langfuse.create_score(
             name=score["name"],
             value=score["value"],
-            data_type="NUMERIC",
+            data_type=score.get("data_type", "NUMERIC"),
             trace_id=sample.trace_id,
             score_id=f"{sample.trace_id}-{score['name']}",
             comment=score.get("comment"),
             metadata={"source": score["source"], "judge_version": score.get("judge_version")},
             timestamp=sample.trace_time,  # charts by when the user asked, not when we judged
         )
+
+def backfill_heuristics(hours: float) -> int:
+    """Add heuristic scores to traces that were judged before F4.5. Free: no judge calls."""
+    conn = store.connect()
+    done = store.evaluated_trace_ids(conn)
+    samples, _ = fetch_samples(hours=hours)
+    samples = [s for s in samples if s.trace_id in done]  # only already-judged traces
+    for sample in samples:
+        scores = heuristic_scores(sample)
+        store.save_evaluation(conn, asdict(sample), scores)
+        push_scores(sample, scores)
+    get_langfuse().flush()
+    print(f"Heuristic scores added to {len(samples)} already-evaluated trace(s)")
+    store.summary(conn)
+    conn.close()
+    return 0
 
 
 def run(hours: float, limit: int | None, dry_run: bool, max_errors: int) -> int:
@@ -77,7 +94,7 @@ def run(hours: float, limit: int | None, dry_run: bool, max_errors: int) -> int:
     started = time.perf_counter()
     for i, sample in enumerate(samples, start=1):
         try:
-            scores = judge_scores(sample)
+            scores = judge_scores(sample) + heuristic_scores(sample)
         except Exception as exc:
             failed += 1
             errors_in_a_row += 1
@@ -108,9 +125,11 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="evaluate at most this many traces")
     parser.add_argument("--dry-run", action="store_true", help="only show what would be evaluated")
     parser.add_argument("--max-errors", type=int, default=3, help="stop after this many failures in a row")
+    parser.add_argument("--heuristics-only", action="store_true",help="only add heuristic scores to traces judged earlier (free)")
     args = parser.parse_args()
+    if args.heuristics_only:
+        raise SystemExit(backfill_heuristics(args.hours))
     raise SystemExit(run(args.hours, args.limit, args.dry_run, args.max_errors))
-
 
 if __name__ == "__main__":
     main()
